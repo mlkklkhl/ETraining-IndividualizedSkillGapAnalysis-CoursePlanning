@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>พอร์ทัลแผนพัฒนาทักษะ · E-Training (ต้นแบบ)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F5F6}
+a{color:#B0101F}a:hover{color:#7E0A16}
+button,select,input{font-family:inherit}
+button{cursor:pointer}
+.t{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px}
+.t th,.t td{padding:9px 11px;border-bottom:1px solid #ECEDEF;text-align:left;vertical-align:top;line-height:1.45}
+.t thead th{font-weight:600;color:#585D66;font-size:12px;background:#FAFAFB;white-space:nowrap;position:sticky;top:0}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:none}
+.chip{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap;margin:0 4px 3px 0}
+.row:hover td{background:#FFF7F8}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<template id="tpl">
+<div style="font-family:Inter,'IBM Plex Sans Thai',sans-serif;color:#1C1E23;min-height:100vh;background:#F5F5F6">
+
+<header style="background:#FFFFFF;border-top:4px solid #CC0A1E;border-bottom:1px solid #E6E7EA">
+<div style="max-width:1340px;margin:0 auto;padding:12px 24px;display:flex;flex-wrap:wrap;gap:14px;align-items:center">
+<div style="width:112px;height:42px;border:1px dashed #D3D5DA;border-radius:10px;background:#FAFAFB;display:flex;align-items:center;justify-content:center;font-size:12px;color:#6A6F78">โลโก้บริษัท</div>
+<div style="display:flex;flex-direction:column;flex:1 1 220px;min-width:0">
+<span style="font-size:18px;font-weight:700">พอร์ทัลพัฒนาบุคลากร · E-Training</span>
+<span style="font-size:12.5px;color:#5B606A">KPI ปี 2569 · ประวัติอบรม · Job Record · 40 คนที่มีข้อมูลครบ</span>
+</div>
+<nav aria-label="มุมมอง" style="display:flex;flex-wrap:wrap;gap:4px;background:#F3F3F5;border-radius:12px;padding:4px">
+<button onClick="{{goCompany}}" style="{{tab.company}}">ภาพรวมบริษัท</button>
+<button onClick="{{goDeptTab}}" style="{{tab.dept}}">รายแผนก</button>
+<button onClick="{{goPersonTab}}" style="{{tab.person}}">รายบุคคล</button>
+<button onClick="{{goCourseTab}}" style="{{tab.course}}">หลักสูตรทั้งหมด</button>
+</nav>
+<div style="width:40px;height:40px;border-radius:999px;background:#1C1E23;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700">HR</div>
+</div>
+</header>
+
+<main style="max-width:1340px;margin:0 auto;padding:22px 24px 64px;display:flex;flex-direction:column;gap:18px">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center">
+<p style="margin:0;font-size:13px;color:#5B606A">{{crumb}}</p>
+<span class="chip" style="background:#E8F4EC;color:#1E5E38">ข้อมูลจริง · รหัส P01–P40 ตั้งใหม่เพื่อปิดชื่อ</span>
+</div>
+
+<template data-if="{{isLoading}}">
+<div style="background:#FFFFFF;border:1px solid #E6E7EA;border-radius:18px;padding:48px;text-align:center;color:#5B606A;font-size:15px">{{loadMsg}}</div>
+</template>
+
+<template data-if="{{isCompany}}">
+<div style="display:flex;flex-direction:column;gap:18px">
+<div><h1 style="margin:0;font-size:27px;font-weight:700">ภาพรวมทั้งบริษัท</h1><p style="margin:4px 0 0;font-size:14px;color:#5B606A">ทุกตัวเลขกดดูที่มาได้ · ระบบจับคู่ KPI หลักสูตร และ Job Record กับทักษะ 17 ด้านด้วยคำสำคัญ ต้องให้ HR ตรวจ</p></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px">
+<div style="background:#FFFFFF;border:1px solid #E6E7EA;border-radius:16px;padding:16px"><p style="margin:0;font-size:12.5px;color:#5B606A">พนักงาน</p><p style="margin:4px 0 0;font-size:28px;font-weight:700">{{co.people}} คน</p><p style="margin:2px 0 0;font-size:12px;color:#5B606A">{{co.nDept}} แผนก</p></div>
+<div style="background:#FFFFFF;border:1px solid #E6E7EA;border-radius:16px;padding:16px"><p style="margin:0;font-size:12.5px;color:#5B606A">KPI ปี 2569</p><p style="margin:4px 0 0;font-size:28px;font-weight:700">{{co.kpi}} ตัว</p><p style="margin:2px 0 0;font-size:12px;color:#5B606A">ผ่าน {{co.kPass}} · ต่ำกว่าเกณฑ์ {{co.kBelow}} · ยังไม่มีผล {{co.kNone}}</p></div>
+<div style="background:#FFFFFF;border:1px solid #E6E7EA;border-radius:16px;padding:16px"><p style="margin:0;font-size:12.5px;color:#5B606A">อบรมตั้งแต่ 2024</p><p style="margin:4px 0 0;font-size:28px;font-weight:700">{{co.tr}} ครั้ง</p><p style="margin:2px 0 0;font-size:12px;color:#5B606A">{{co.trCourses}} หลักสูตร · {{co.trDays}} วัน</p></div>
+<div style="background:#FFFFFF;border:1px solid #E6E7EA;border-radius:16px;padding:16px"><p style="margin:0;font-size:12.5px;color:#5B606A">Job Record (งาน)</p><p style="margin:4px 0 0;font-size:28px;font-weight:700">{{co.jr}} รายการ</p><p style="margin:2px 0 0;font-size:12px;color:#5B606A">ผ่าน/อนุมัติ {{co.jrPass}} · รอตรวจ {{co.jrWait}}</p></div>
+<div style="background:#FFFFFF;border:1px solid #E6E7EA;border-radius:16px;padding:16px"><p style="margin:0;font-size:12.5px;color:#5B606A">หลักสูตรที่บันทึกใน Job Record</p><p style="margin:4px 0 0;font-size:28px;font-weight:700">{{co.jre}} รายการ</p><p style="margin:2px 0 0;font-size:12px;color:#5B606A">พนักงานบันทึกว่าเรียนแล้วนำไปใช้</p></div>
+</div>
+
+<section style="background:#FFFFFF;border:1px solid #E6E7EA;border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:12px">
+<h2 style="margin:0;font-size:18px;font-weight:700">แผนก</h2>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px">
+<template data-for="{{depts}}" data-as="d">
+<button onClick="{{d.go}}" style="text-align:left;border:1px solid #E1E2E6;background:#FFFFFF;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;color:#1C1E23">
+<span style="font-size:11.5px;font-weight:600;color:#B0101F">{{d.code}}</span>
+<span style="font-size:16px;font-weight:700">{{d.name}}</span>
+<span style="font-size:12.5px;color:#5B606A">{{d.n}} คน · KPI {{d.k}} ตัว · อบรม {{d.t}} ครั้ง · JR {{d.j}}</span>
+<span style="font-size:12.5px">ขาดมากสุด: <span style="font-weight:600;color:#8E0715">{{d.top}}</span></span>
+</button>
+</template>
+</div>
+</section>
+
+<section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));gap:16px">
+<div style="background:#FFFFFF;border:1px solid #E6E7EA;border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:10px">
+<h2 style="margin:0;font-size:18px;font-weight:700">ช่องว่างทักษะทั้งบริษัท</h2>
+<p style="margin:0;font-size:12.5px;color:#5B606A">ผลรวมคะแนนช่องว่างทุกคน = ความสำคัญใน KPI × ส่วนที่ยังขาดหลักฐาน</p>
+<template data-for="{{coSkills}}" data-as="s"><div style="display:flex;align-items:center;gap:10px;font-size:13px"><span style="flex:0 0 230px">{{s.name}}</span><div style="flex:1;height:11px;background:#F1F1F3;border-radius:6px;overflow:hidden"><div style="{{s.bar}}"></div></div><span style="flex:0 0 40px;text-align:right;font-weight:700">{{s.val}}</span><span style="flex:0 0 66px;font-size:11.5px;color:#5B606A">{{s.n}} คนขาด</span></div></template>
+</div>
+<div style="background:#FFFFFF;border:1px solid #E6E7EA;border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-end"><div><h2 style="margin:0;font-size:18px;font-weight:700">หลักสูตรยอดนิยม (2024 ขึ้นไป)</h2><p style="margin:4px 0 0;font-size:12.5px;color:#5B606A">กดชื่อหลักสูตรเพื่อดูรายละเอียดผู้เข้าอบรม</p></div><button onClick="{{goCourseTab}}" style="font-size:13px;font-weight:600;padding:8px 12px;border:1px solid #D9DADF;background:#FFFFFF;border-radius:8px;color:#B0101F;white-space:nowrap">ดูทั้งหมด</button></div>
+<div style="overflow-x:auto;border:1px solid #ECEDEF;border-radius:12px">
+<table class="t" style="min-width:520px">
+<thead><tr><th scope="col">หลักสูตร</th><th scope="col" style="text-align:right">คน</th><th scope="col">ใช้ทักษะใน JR</th><th scope="col">ตรง KPI</th></tr></thead>
+<tbody>
+<template data-for="{{coTop}}" data-as="c"><tr class="row"><td><button onClick="{{c.open}}" style="border:none;background:none;padding:0;text-align:left;font-size:13.5px;font-weight:600;color:#1C1E23;cursor:pointer">{{c.name}}</button><br><span class="chip" style="{{c.badge}}">{{c.typeLabel}}</span></td><td style="text-align:right;font-weight:700">{{c.n}}</td><td style="min-width:110px"><div style="display:flex;align-items:center;gap:6px"><div style="flex:1;height:8px;background:#F1F1F3;border-radius:5px;overflow:hidden"><div style="{{c.jrBar}}"></div></div><span style="font-size:12px;width:34px;text-align:right">{{c.jrPct}}</span></div></td><td style="min-width:110px"><div style="display:flex;align-items:center;gap:6px"><div style="flex:1;height:8px;background:#F1F1F3;border-radius:5px;overflow:hidden"><div style="{{c.kBar}}"></div></div><span style="font-size:12px;width:34px;text-align:right">{{c.kPct}}</span></div></td></tr></template>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+</div>
+</template>
+
+<template data-if="{{isDept}}">
+<div style="display:flex;flex-direction:column;gap:18px">
+<div style="display:flex;flex-wrap:wrap;gap:6px"><template data-for="{{deptPills}}" data-as="p"><button onClick="{{p.go}}" style="{{p.style}}">{{p.name}}</button></template></div>
+<div><p style="margin:0;font-size:12.5px;font-weight:600;color:#B0101F">{{dp.code}}</p><h1 style="margin:2px 0 0;font-size:27px;font-weight:700">{{dp.name}}</h1><p style="margin:4px 0 0;font-size:14px;color:#5B606A">{{dp.n}} คน · KPI {{dp.k}} ตัว · อบรมตั้งแต่ 2024 {{dp.t}} ครั้ง · Job Record {{dp.j}} รายการ</p></div>
+
+<section style="background:#FFFFFF;border:1px solid #E6E7EA;border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:10px">
+<div><h2 style="margin:0;font-size:18px;font-weight:700">แผนที่ช่องว่างทักษะ</h2><p style="margin:4px 0 0;font-size:12.5px;color:#5B606A">ยิ่งแดงยิ่งควรพัฒนาก่อน · ขีด = ไม่อยู่ใน KPI ของคนนั้น · กดรหัสเพื่อเปิดแผนรายคน</p></div>
+<div style="overflow-x:auto;border:1px solid #ECEDEF;border-radius:12px">
+<table class="t" style="min-width:900px">
+<thead><tr><th scope="col">พนักงาน</th><template data-for="{{dp.skillHead}}" data-as="h"><th scope="col" style="text-align:center;white-space:normal;min-width:84px;position:static">{{h.name}}</th></template></tr></thead>
+<tbody>
+<template data-for="{{dp.rows}}" data-as="r"><tr><th scope="row" style="font-weight:600;min-width:170px"><button onClick="{{r.go}}" style="border:none;background:none;padding:0;color:#B0101F;font-weight:700;font-size:13.5px;text-decoration:underline;cursor:pointer">{{r.code}}</button><br><span style="font-size:11.5px;color:#5B606A;font-weight:400">{{r.pos}}</span></th><template data-for="{{r.cells}}" data-as="c"><td style="text-align:center;padding:6px;vertical-align:middle"><span style="{{c.style}}">{{c.val}}</span></td></template></tr></template>
+</tbody>
+</table>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;font-size:12px;color:#585D66;align-items:center"><span>ระดับ:</span><span class="chip" style="background:#B3122A;color:#FFFFFF">14+</span><span class="chip" style="background:#F4B6BE;color:#6B0A16">8–14</span><span class="chip" style="background:#FBE1E4;color:#7A1020">3–8</span><span class="chip" style="background:#F1F2F4;color:#4B5059">ต่ำกว่า 3</span></div>
+</section>
+
+<section style="background:#FFFFFF;border:1px solid #E6E7EA;border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:10px">
+<h2 style="margin:0;font-size:18px;font-weight:700">สมาชิกและแผนที่ระบบเสนอ</h2>
+<div style="overflow-x:auto;border:1px solid #ECEDEF;border-radius:12px">
+<table class="t" style="min-width:900px">
+<thead><tr><th scope="col">พนักงาน</th><th scope="col">ควรพัฒนาก่อน</th><th scope="col" style="text-align:right">KPI</th><th scope="col" style="text-align:right">อบรม 2024+</th><th scope="col" style="text-align:right">JR</th><th scope="col" style="text-align:right">หลักสูตรที่เสนอ</th><th scope="col">สถานะ</th><th scope="col"></th></tr></thead>
+<tbody>
+<template data-for="{{dp.members}}" data-as="m"><tr class="row"><td><span style="font-weight:700">{{m.code}}</span><br><span style="font-size:11.5px;color:#5B606A">{{m.pos}}</span></td><td>{{m.top}}</td><td style="text-align:right">{{m.k}}</td><td style="text-align:right">{{m.t}}</td><td style="text-align:right">{{m.j}}</td><td style="text-align:right">{{m.plan}}</td><td><span class="chip" style="{{m.stStyle}}">{{m.stLabel}}</span></td><td style="text-align:right"><button onClick="{{m.go}}" style="font-size:12.5px;font-weight:600;padding:7px 12px;border:1px solid #D9DADF;background:#FFFFFF;border-radius:8px;color:#B0101F">ดูแผน</button></td></tr></template>
+</tbody>
+</table>
+</div>
+</section>
+
+<section style="background:#FFFFFF;border:1px solid #E6E7EA;border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:flex-end"><div><h2 style="margin:0;font-size:18px;font-weight:700">หลักสูตรที่แผนกนี้เรียน (2024 ขึ้นไป)</h2><p style="margin:4px 0 0;font-size:12.5px;color:#5B606A">% คิดจากคนในแผนกที่เข้าอบรมหลักสูตรนั้น</p></div><button onClick="{{dp.toCourses}}" style="font-size:13px;font-weight:600;padding:8px 12px;border:1px solid #D9DADF;background:#FFFFFF;border-radius:8px;color:#B0101F">ดูทั้งหมดของแผนกนี้</button></div>
+<div style="overflow-x:auto;border:1px solid #ECEDEF;border-radius:12px">
+<table class="t" style="min-width:760px">
+<thead><tr><th scope="col">หลักสูตร</th><th scope="col">ประเภท</th><th scope="col" style="text-align:right">คนในแผนก</th><th scope="col" style="text-align:right">บันทึกใน JR</th><th scope="col" style="text-align:right">ใช้ทักษะใน JR</th><th scope="col" style="text-align:right">ตรง KPI</th></tr></thead>
+<tbody>
+<template data-for="{{dp.courses}}" data-as="c"><tr class="row"><td><button onClick="{{c.open}}" style="border:none;background:none;padding:0;text-align:left;font-size:13.5px;font-weight:600;color:#1C1E23;cursor:pointer">{{c.name}}</button></td><td><span class="chip" style="{{c.badge}}">{{c.typeLabel}}</span></td><td style="text-align:right;font-weight:700">{{c.n}}</td><td style="text-align:right">{{c.logPct}}</td><td style="text-align:right">{{c.jrPct}}</td><td style="text-align:right">{{c.kPct}}</td></tr></template>
+</tbody>
+</table>
+</div>
+</section>
+</div>
+</template>
+
+<template data-if="{{isPerson}}">
+<div style="display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+<label for="pick" style="font-size:13px;color:#5B606A">เลือกพนักงาน</label>
+<select id="pick" value="{{selVal}}" onChange="{{onPick}}" style="font-size:14px;padding:10px 12px;border:1px solid #D9DADF;border-radius:10px;background:#FFFFFF;min-width:360px"><template data-for="{{pickOpts}}" data-as="o"><option value="{{o.v}}">{{o.label}}</option></template></select>
+<button onClick="{{prevP}}" aria-label="คนก่อนหน้า" style="width:42px;height:42px;border:1px solid #D9DADF;background:#FFFFFF;border-radius:10px;font-size:16px">‹</button>
+<button onClick="{{nextP}}" aria-label="คนถัดไป" style="width:42px;height:42px;border:1px solid #D9DADF;background:#FFFFFF;border-radius:10px;font-size:16px">›</button>
+</div>
+
+<section style="background:#FFFFFF;border:1px solid #E6E7EA;border-radius:18px;padding:20px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between">
+<div style="display:flex;gap:14px;align-items:center">
+<div style="width:56px;height:56px;border-radius:16px;background:#CC0A1E;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px">{{ps.code}}</div>
+<div><h1 style="margin:0;font-size:24px;font-weight:700">{{ps.pos}}</h1><p style="margin:4px 0 0;font-size:13.5px;color:#5B606A">{{ps.deptName}} · {{ps.sec}} · ระดับ {{ps.pl}}</p></div>
+</div>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+<span class="chip" style="{{ps.stStyle}}">{{ps.stLabel}}</span>
+<template data-if="{{ps.canAct}}"><button onClick="{{ps.approve}}" style="font-size:14px;font-weight:600;padding:10px 16px;border:none;background:#CC0A1E;color:#FFFFFF;border-radius:10px">อนุมัติแผน</button><button onClick="{{ps.ret}}" style="font-size:14px;padding:10px 14px;border:1px solid #D9DADF;background:#FFFFFF;border-radius:10px">ส่งกลับให้ปรับ</button></template>
+<template data-if="{{ps.canUndo}}"><button onClick="{{ps.undo}}" style="font-size:13px;padding:9px 12px;border:1px solid #D9DADF;background:#FFFFFF;border-radius:10px">ย้อนเป็นรออนุมัติ</button></template>
+</div>
+</section>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px">
+<div style="background:#FFF1F2;border:1px solid #F6D3D7;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:5px"><p style="margin:0;font-size:12.5px;font-weight:600;color:#8E0715">ควรพัฒนาก่อน</p><template data-for="{{ps.top3}}" data-as="t"><p style="margin:0;font-size:15px;font-weight:600">{{t.rank}}. {{t.name}} <span style="font-size:12px;font-weight:500;color:#8E0715">· ช่องว่าง {{t.val}}</span></p></template><template data-if="{{ps.noGap}}"><p style="margin:0;font-size:13.5px">ไม่พบช่องว่างที่ชัดเจน</p></template></div>
+<div style="background:#FFFFFF;border:1px solid #E6E7EA;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:6px"><p style="margin:0;font-size:12.5px;font-weight:600;color:#585D66">แผนที่ระบบเสนอ</p><p style="margin:0;font-size:26px;font-weight:700">{{ps.nPlan}} หลักสูตร · {{ps.days}} วัน</p><div><span class="chip" style="background:#E2ECF8;color:#163A69">ภายใน {{ps.inN}}</span><span class="chip" style="background:#EFE6FA;color:#5B2E91">ภายนอก {{ps.exN}}</span></div></div>
+<div style="background:#FFFFFF;border:1px solid #E6E7EA;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:6px"><p style="margin:0;font-size:12.5px;font-weight:600;color:#585D66">ผล KPI ปี 2569</p><div><span class="chip" style="background:#E3F3E9;color:#1E5E38">ผ่าน {{ps.kPass}}</span><span class="chip" style="background:#FDE3E6;color:#8E0715">ต่ำกว่าเกณฑ์ {{ps.kBelow}}</span><span class="chip" style="background:#EEEFF1;color:#3B3F47">ยังไม่มีผล {{ps.kNone}}</span></div><p style="margin:0;font-size:12px;color:#5B606A">จุดแข็ง: {{ps.strength}}</p></div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:8px">
+<p style="margin:0;font-size:13px;font-weight:600;color:#585D66">หลักฐานที่ใช้ตัดสิน · กดเพื่อเปิดรายละเอียด</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px">
+<button onClick="{{ps.openK}}" aria-expanded="{{ps.kOpen}}" style="{{ps.kCard}}"><span style="font-size:12.5px;color:#5B606A">KPI</span><span style="font-size:22px;font-weight:700">{{ps.nK}} ตัว</span><span style="font-size:12px;color:#5B606A">บอกว่างานต้องใช้ทักษะอะไร</span><span style="font-size:13px;font-weight:600;color:#B0101F">{{ps.kCta}}</span></button>
+<button onClick="{{ps.openT}}" aria-expanded="{{ps.tOpen}}" style="{{ps.tCard}}"><span style="font-size:12.5px;color:#5B606A">อบรมตั้งแต่ 2024</span><span style="font-size:22px;font-weight:700">{{ps.nT}} ครั้ง</span><span style="font-size:12px;color:#5B606A">ทั้งหมด {{ps.nTall}} ครั้งตั้งแต่ปี {{ps.firstY}}</span><span style="font-size:13px;font-weight:600;color:#B0101F">{{ps.tCta}}</span></button>
+<button onClick="{{ps.openJ}}" aria-expanded="{{ps.jOpen}}" style="{{ps.jCard}}"><span style="font-size:12.5px;color:#5B606A">Job Record</span><span style="font-size:22px;font-weight:700">{{ps.nJ}} งาน</span><span style="font-size:12px;color:#5B606A">บันทึกหลักสูตรที่เรียนแล้ว {{ps.nJE}} รายการ</span><span style="font-size:13px;font-weight:600;color:#B0101F">{{ps.jCta}}</span></button>
+</div>
+</div>
+
+<template data-if="{{ps.showK}}">
+<section style="border:1px solid #F0C9CE;background:#FFFAFA;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><h3 style="margin:0;font-size:16px;font-weight:700">KPI ทั้ง {{ps.nK}} ตัว และทักษะที่ต้องใช้</h3><button onClick="{{closePanel}}" style="font-size:13px;padding:7px 12px;border:1px solid #D9DADF;background:#FFFFFF;border-radius:8px">ปิด</button></div>
+<div style="overflow-x:auto;background:#FFFFFF;border:1px solid #ECEDEF;border-radius:12px">
+<table class="t" style="min-width:980px">
+<thead><tr><th scope="col">#</th><th scope="col" style="width:34%">KPI</th><th scope="col" style="text-align:right">น้ำหนัก</th><th scope="col">เป้า (Rate 3)</th><th scope="col">ผลล่าสุด</th><th scope="col">ทักษะที่ต้องใช้</th><th scope="col">อบรมที่เกี่ยวข้อง</th></tr></thead>
+<tbody>
+<template data-for="{{ps.kRows}}" data-as="k"><tr><td style="font-weight:700;color:#5B606A">{{k.id}}</td><td><span style="font-weight:600">{{k.n}}</span><br><span style="font-size:11.5px;color:#6A6F78">{{k.ds}}</span></td><td style="text-align:right;font-weight:600">{{k.w}}</td><td>{{k.tg}}<br><span style="font-size:11.5px;color:#6A6F78">{{k.dir}}</span></td><td><span class="chip" style="{{k.stStyle}}">{{k.stLabel}}</span><br><span style="font-size:11.5px;color:#6A6F78">{{k.a}}</span></td><td><template data-for="{{k.sk}}" data-as="s"><button onClick="{{s.go}}" class="chip" style="{{s.style}}">{{s.name}}</button></template></td><td style="font-size:12.5px">{{k.tr}}</td></tr></template>
+</tbody>
+</table>
+</div>
+</section>
+</template>
+
+<template data-if="{{ps.showT}}">
+<section style="border:1px solid #F0C9CE;background:#FFFAFA;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><h3 style="margin:0;font-size:16px;font-weight:700">การอบรม {{ps.nT}} ครั้ง (2024 ขึ้นไป) · ได้ทักษะอะไร ช่วย KPI ตัวไหน</h3><button onClick="{{closePanel}}" style="font-size:13px;padding:7px 12px;border:1px solid #D9DADF;background:#FFFFFF;border-radius:8px">ปิด</button></div>
+<div style="overflow-x:auto;background:#FFFFFF;border:1px solid #ECEDEF;border-radius:12px;max-height:520px;overflow-y:auto">
+<table class="t" style="min-width:960px">
+<thead><tr><th scope="col">เดือน/ปี</th><th scope="col" style="width:34%">หลักสูตร</th><th scope="col">ประเภท</th><th scope="col">ได้ทักษะ</th><th scope="col">ช่วย KPI</th><th scope="col">บันทึกใน JR</th></tr></thead>
+<tbody>
+<template data-for="{{ps.tRows}}" data-as="r"><tr><td style="white-space:nowrap">{{r.when}}</td><td><button onClick="{{r.open}}" style="border:none;background:none;padding:0;text-align:left;font-size:13.5px;font-weight:600;color:#1C1E23;cursor:pointer;text-decoration:underline;text-decoration-color:#E4C3C7">{{r.n}}</button></td><td><span class="chip" style="{{r.badge}}">{{r.typeLabel}}</span></td><td><template data-for="{{r.sk}}" data-as="s"><button onClick="{{s.go}}" class="chip" style="{{s.style}}">{{s.name}}</button></template></td><td style="font-size:12.5px">{{r.kpis}}</td><td><span style="{{r.logStyle}}">{{r.log}}</span></td></tr></template>
+</tbody>
+</table>
+</div>
+</section>
+</template>
+
+<template data-if="{{ps.showJ}}">
+<section style="border:1px solid #F0C9CE;background:#FFFAFA;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><h3 style="margin:0;font-size:16px;font-weight:700">Job Record {{ps.nJ}} งาน · ทักษะที่ใช้ และ KPI ที่เกี่ยวข้อง</h3><button onClick="{{closePanel}}" style="font-size:13px;padding:7px 12px;border:1px solid #D9DADF;background:#FFFFFF;border-radius:8px">ปิด</button></div>
+<div style="overflow-x:auto;background:#FFFFFF;border:1px solid #ECEDEF;border-radius:12px">
+<table class="t" style="min-width:900px">
+<thead><tr><th scope="col">วันที่</th><th scope="col">ประเภท</th><th scope="col" style="width:32%">หัวข้องาน</th><th scope="col">สถานะ</th><th scope="col">ทักษะ</th><th scope="col">ช่วย KPI</th></tr></thead>
+<tbody>
+<template data-for="{{ps.jRows}}" data-as="j"><tr><td style="white-space:nowrap">{{j.dt}}</td><td>{{j.ty}}<br><span style="font-size:11.5px;color:#6A6F78">{{j.role}}</span></td><td style="font-weight:600">{{j.tp}}</td><td><span class="chip" style="{{j.stStyle}}">{{j.stLabel}}</span></td><td><template data-for="{{j.sk}}" data-as="s"><button onClick="{{s.go}}" class="chip" style="{{s.style}}">{{s.name}}</button></template></td><td style="font-size:12.5px">{{j.kpis}}</td></tr></template>
+</tbody>
+</table>
+</div>
+<template data-if="{{ps.noJ}}"><p style="margin:0;font-size:13px;color:#5B606A">ไม่มีบันทึกงาน</p></template>
+<p style="margin:0;font-size:12.5px;color:#5B606A">หลักสูตรที่บันทึกใน Job Record ({{ps.nJE}}): {{ps.jeList}}</p>
+</section>
+</template>
+
+<section id="matrix" style="background:#FFFFFF;border:1px solid #E6E7EA;border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:10px">
+<div><h2 style="margin:0;font-size:18px;font-weight:700">ตารางทักษะ (Skill matrix)</h2><p style="margin:4px 0 0;font-size:12.5px;color:#5B606A">ความสำคัญ = สัดส่วนน้ำหนัก KPI (ไม่นับ Safety Index ร่วม) · หลักฐาน 0 ไม่มี · 1 เคยอบรมตั้งแต่ 2024 หรือ JR รอตรวจ · 2 JR ผ่าน หรือ KPI ผ่านเกณฑ์ · 3 ระดับ 2 และอบรม 3 ครั้งขึ้นไป</p></div>
+<template data-for="{{ps.skills}}" data-as="sk">
+<div style="{{sk.box}}">
+<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+<div style="flex:1 1 230px;min-width:0"><p style="margin:0;font-size:14.5px;font-weight:700">{{sk.name}}</p><p style="margin:2px 0 0;font-size:12px;color:#5B606A">{{sk.impText}}</p></div>
+<div style="flex:0 0 210px;font-size:12.5px;color:#3B3F47">KPI <span style="font-weight:700">{{sk.nK}}</span> · อบรม <span style="font-weight:700">{{sk.nT}}</span> · JR <span style="font-weight:700">{{sk.nJ}}</span></div>
+<div style="flex:0 0 120px;display:flex;flex-direction:column;gap:4px"><div style="display:flex;gap:4px"><span style="{{sk.l1}}"></span><span style="{{sk.l2}}"></span><span style="{{sk.l3}}"></span></div><span style="font-size:11.5px;color:#5B606A">หลักฐาน {{sk.ev}} / 3</span></div>
+<div style="flex:0 0 70px;text-align:center"><span style="{{sk.gapStyle}}">{{sk.gap}}</span></div>
+<div style="flex:0 0 140px"><span class="chip" style="{{sk.stStyle}}">{{sk.st}}</span></div>
+<button onClick="{{sk.toggle}}" aria-expanded="{{sk.openAttr}}" style="font-size:12.5px;font-weight:600;padding:7px 12px;border:1px solid #D9DADF;background:#FFFFFF;border-radius:8px;color:#B0101F">{{sk.btn}}</button>
+</div>
+<template data-if="{{sk.open}}">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid #ECEDEF">
+<div style="display:flex;flex-direction:column;gap:6px"><p style="margin:0;font-size:12px;font-weight:700;color:#585D66">KPI ที่ต้องใช้</p><template data-for="{{sk.kL}}" data-as="x"><div style="border:1px solid #ECEDEF;border-radius:10px;padding:7px 10px;font-size:12.5px;line-height:1.5"><span style="font-weight:700">{{x.id}}</span> {{x.n}}<br><span style="color:#5B606A">น้ำหนัก {{x.w}} · {{x.stLabel}}</span></div></template><template data-if="{{sk.noK}}"><p style="margin:0;font-size:12.5px;color:#5B606A">ไม่อยู่ใน KPI</p></template></div>
+<div style="display:flex;flex-direction:column;gap:6px"><p style="margin:0;font-size:12px;font-weight:700;color:#585D66">อบรมตั้งแต่ 2024</p><template data-for="{{sk.tL}}" data-as="x"><div style="border:1px solid #ECEDEF;border-radius:10px;padding:7px 10px;font-size:12.5px;line-height:1.5">{{x.n}}<br><span style="color:#5B606A">{{x.when}}</span></div></template><template data-if="{{sk.noT}}"><p style="margin:0;font-size:12.5px;font-weight:600;color:#8E0715">ยังไม่เคยอบรมเรื่องนี้</p></template></div>
+<div style="display:flex;flex-direction:column;gap:6px"><p style="margin:0;font-size:12px;font-weight:700;color:#585D66">Job Record</p><template data-for="{{sk.jL}}" data-as="x"><div style="border:1px solid #ECEDEF;border-radius:10px;padding:7px 10px;font-size:12.5px;line-height:1.5">{{x.tp}}<br><span style="{{x.stColor}}">{{x.stLabel}}</span></div></template><template data-if="{{sk.noJ}}"><p style="margin:0;font-size:12.5px;color:#5B606A">ไม่มีบันทึกงาน</p></template></div>
+</div>
+</template>
+</div>
+</template>
+</section>
+
+<section style="background:#FFFFFF;border:1px solid #E6E7EA;border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:flex-end"><div><h2 style="margin:0;font-size:18px;font-weight:700">แผนหลักสูตรที่ระบบเสนอ ปี 2570</h2><p style="margin:4px 0 0;font-size:12.5px;color:#5B606A">เลือกจากหลักสูตรที่องค์กรเปิดในปี 2569 ตามเดือนที่เคยเปิด · ไม่ซ้ำกับที่เคยเรียน</p></div><div><span class="chip" style="background:#E2ECF8;color:#163A69">ภายใน = องค์กรจัดเอง</span><span class="chip" style="background:#EFE6FA;color:#5B2E91">ภายนอก = ต้องอนุมัติงบ</span></div></div>
+<template data-if="{{ps.hasPlan}}">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px">
+<template data-for="{{ps.quarters}}" data-as="q"><div style="display:flex;flex-direction:column;gap:8px"><p style="margin:0;font-size:12.5px;font-weight:700;color:#585D66">{{q.label}}</p><template data-for="{{q.items}}" data-as="c"><article style="{{c.card}}"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span class="chip" style="{{c.badge}}">{{c.typeLabel}}</span><span style="font-size:11.5px;color:#585D66">{{c.m}} · {{c.d}} วัน</span></div><h3 style="margin:6px 0 4px;font-size:14px;font-weight:600;line-height:1.45">{{c.n}}</h3><p style="margin:0;font-size:12px;color:#B0101F;font-weight:600">ปิดช่องว่าง: {{c.skill}}</p></article></template><template data-if="{{q.empty}}"><p style="margin:0;font-size:12px;color:#8A8F98;border:1px dashed #DCDDE1;border-radius:12px;padding:12px">ไม่มีหลักสูตรในไตรมาสนี้</p></template></div></template>
+</div>
+</template>
+<template data-if="{{ps.noPlan}}"><div style="border:1px dashed #E0B3B9;background:#FFF8F8;border-radius:14px;padding:16px;font-size:13.5px;line-height:1.6">ไม่พบหลักสูตรในองค์กรปี 2569 ที่ตรงกับช่องว่างของคนนี้ · ขั้นต่อไปให้ AI Agent ค้นหลักสูตรภายนอกสำหรับ: <span style="font-weight:700">{{ps.searchFor}}</span></div></template>
+</section>
+</div>
+</template>
+
+<template data-if="{{isCourse}}">
+<div style="display:flex;flex-direction:column;gap:16px">
+<div><h1 style="margin:0;font-size:27px;font-weight:700">หลักสูตรทั้งหมด</h1><p style="margin:4px 0 0;font-size:14px;color:#5B606A">{{cl.summary}}</p></div>
+<div style="background:#FFFFFF;border:1px solid #E6E7EA;border-radius:16px;padding:14px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+<label for="q" style="font-size:12.5px;color:#5B606A">ค้นหา</label>
+<input id="q" type="search" value="{{cf.q}}" onChange="{{onQ}}" placeholder="ชื่อหลักสูตร หรือหมวด" style="font-size:14px;padding:9px 12px;border:1px solid #D9DADF;border-radius:10px;min-width:240px;flex:1 1 240px">
+<div style="display:flex;gap:4px;flex-wrap:wrap"><template data-for="{{cf.years}}" data-as="b"><button onClick="{{b.go}}" style="{{b.style}}">{{b.label}}</button></template></div>
+<div style="display:flex;gap:4px;flex-wrap:wrap"><template data-for="{{cf.types}}" data-as="b"><button onClick="{{b.go}}" style="{{b.style}}">{{b.label}}</button></template></div>
+<label for="cd" style="font-size:12.5px;color:#5B606A">แผนก</label>
+<select id="cd" value="{{cf.dVal}}" onChange="{{onCD}}" style="font-size:13.5px;padding:9px 10px;border:1px solid #D9DADF;border-radius:10px;background:#FFFFFF"><template data-for="{{cf.dOpts}}" data-as="o"><option value="{{o.v}}">{{o.label}}</option></template></select>
+<label for="cs" style="font-size:12.5px;color:#5B606A">เรียงตาม</label>
+<select id="cs" value="{{cf.sort}}" onChange="{{onSort}}" style="font-size:13.5px;padding:9px 10px;border:1px solid #D9DADF;border-radius:10px;background:#FFFFFF"><option value="n">จำนวนคน</option><option value="log">% บันทึกใน JR</option><option value="jr">% ใช้ทักษะใน JR</option><option value="kpi">% ตรง KPI</option></select>
+</div>
+
+<template data-if="{{hasSel}}">
+<section style="background:#FFFFFF;border:2px solid #CC0A1E;border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap">
+<div style="flex:1 1 400px"><div><span class="chip" style="{{sel.badge}}">{{sel.typeLabel}}</span><span class="chip" style="background:#F1F2F4;color:#3B3F47">{{sel.cat}}</span></div><h2 style="margin:6px 0 4px;font-size:21px;font-weight:700;line-height:1.35">{{sel.n}}</h2><p style="margin:0;font-size:13px;color:#5B606A">{{sel.meta}}</p><div style="margin-top:6px"><template data-for="{{sel.sk}}" data-as="s"><span class="chip" style="background:#FDE3E6;color:#8E0715">{{s.name}}</span></template></div></div>
+<button onClick="{{closeSel}}" style="font-size:13px;padding:8px 14px;border:1px solid #D9DADF;background:#FFFFFF;border-radius:8px">ปิด</button>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
+<div style="border:1px solid #ECEDEF;border-radius:14px;padding:14px;display:flex;flex-direction:column;justify-content:center"><p style="margin:0;font-size:12.5px;color:#5B606A">ผู้เข้าอบรม</p><p style="margin:4px 0 0;font-size:34px;font-weight:700">{{sel.n1}} คน</p><p style="margin:0;font-size:12px;color:#5B606A">{{sel.rows}} ครั้ง · {{sel.days}} วันอบรมรวม</p></div>
+<template data-for="{{sel.rings}}" data-as="g"><div style="border:1px solid #ECEDEF;border-radius:14px;padding:14px;display:flex;gap:12px;align-items:center"><svg width="84" height="84" viewBox="0 0 84 84" role="img" aria-label="{{g.aria}}"><circle cx="42" cy="42" r="34" fill="none" stroke="#F1F1F3" stroke-width="10"></circle><circle cx="42" cy="42" r="34" fill="none" stroke="{{g.color}}" stroke-width="10" stroke-linecap="{{g.cap}}" stroke-dasharray="{{g.dash}}" transform="rotate(-90 42 42)"></circle><text x="42" y="47" text-anchor="middle" font-size="16" font-weight="700" fill="#1C1E23">{{g.pct}}</text></svg><div><p style="margin:0;font-size:13.5px;font-weight:700">{{g.label}}</p><p style="margin:2px 0 0;font-size:12px;color:#5B606A;line-height:1.45">{{g.sub}}</p></div></div></template>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:14px">
+<div style="display:flex;flex-direction:column;gap:8px"><h3 style="margin:0;font-size:15px;font-weight:700">แยกตามแผนก</h3>
+<div style="overflow-x:auto;border:1px solid #ECEDEF;border-radius:12px"><table class="t" style="min-width:460px"><thead><tr><th scope="col">แผนก</th><th scope="col" style="text-align:right">คน</th><th scope="col" style="text-align:right">บันทึกใน JR</th><th scope="col" style="text-align:right">ใช้ทักษะใน JR</th><th scope="col" style="text-align:right">ตรง KPI</th></tr></thead><tbody>
+<template data-for="{{sel.byDept}}" data-as="d"><tr><td>{{d.name}}</td><td style="text-align:right;font-weight:700">{{d.n}}</td><td style="text-align:right">{{d.log}}</td><td style="text-align:right">{{d.jr}}</td><td style="text-align:right">{{d.k}}</td></tr></template>
+</tbody></table></div></div>
+<div style="display:flex;flex-direction:column;gap:8px"><h3 style="margin:0;font-size:15px;font-weight:700">รายชื่อผู้เข้าอบรม (รหัส)</h3>
+<div style="overflow:auto;border:1px solid #ECEDEF;border-radius:12px;max-height:340px"><table class="t" style="min-width:460px"><thead><tr><th scope="col">พนักงาน</th><th scope="col">ปี</th><th scope="col">บันทึกใน JR</th><th scope="col">ใช้ทักษะใน JR</th><th scope="col">ตรง KPI</th></tr></thead><tbody>
+<template data-for="{{sel.att}}" data-as="a"><tr class="row"><td><button onClick="{{a.go}}" style="border:none;background:none;padding:0;color:#B0101F;font-weight:700;text-decoration:underline;cursor:pointer;font-size:13px">{{a.code}}</button><br><span style="font-size:11.5px;color:#5B606A">{{a.dept}}</span></td><td>{{a.y}}</td><td><span style="{{a.logS}}">{{a.log}}</span></td><td><span style="{{a.jrS}}">{{a.jr}}</span></td><td><span style="{{a.kS}}">{{a.k}}</span></td></tr></template>
+</tbody></table></div></div>
+</div>
+</section>
+</template>
+
+<section style="background:#FFFFFF;border:1px solid #E6E7EA;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px">
+<div style="overflow-x:auto;border:1px solid #ECEDEF;border-radius:12px">
+<table class="t" style="min-width:1000px">
+<thead><tr><th scope="col" style="width:36%">หลักสูตร</th><th scope="col">ทักษะ</th><th scope="col" style="text-align:right">คน</th><th scope="col">บันทึกใน JR</th><th scope="col">ใช้ทักษะใน JR</th><th scope="col">ตรง KPI</th><th scope="col"></th></tr></thead>
+<tbody>
+<template data-for="{{cl.rows}}" data-as="c"><tr class="row"><td><button onClick="{{c.open}}" style="border:none;background:none;padding:0;text-align:left;font-size:13.5px;font-weight:600;color:#1C1E23;cursor:pointer">{{c.name}}</button><br><span class="chip" style="{{c.badge}}">{{c.typeLabel}}</span><span style="font-size:11.5px;color:#6A6F78">{{c.cat}}</span></td><td><template data-for="{{c.sk}}" data-as="s"><span class="chip" style="background:#F1F2F4;color:#3B3F47">{{s.name}}</span></template></td><td style="text-align:right;font-weight:700;font-size:15px">{{c.n}}</td><td style="min-width:110px"><div style="display:flex;align-items:center;gap:6px"><div style="flex:1;height:8px;background:#F1F1F3;border-radius:5px;overflow:hidden"><div style="{{c.logBar}}"></div></div><span style="font-size:12px;width:36px;text-align:right">{{c.logPct}}</span></div></td><td style="min-width:110px"><div style="display:flex;align-items:center;gap:6px"><div style="flex:1;height:8px;background:#F1F1F3;border-radius:5px;overflow:hidden"><div style="{{c.jrBar}}"></div></div><span style="font-size:12px;width:36px;text-align:right">{{c.jrPct}}</span></div></td><td style="min-width:110px"><div style="display:flex;align-items:center;gap:6px"><div style="flex:1;height:8px;background:#F1F1F3;border-radius:5px;overflow:hidden"><div style="{{c.kBar}}"></div></div><span style="font-size:12px;width:36px;text-align:right">{{c.kPct}}</span></div></td><td><button onClick="{{c.open}}" style="font-size:12.5px;font-weight:600;padding:6px 10px;border:1px solid #D9DADF;background:#FFFFFF;border-radius:8px;color:#B0101F;white-space:nowrap">รายละเอียด</button></td></tr></template>
+</tbody>
+</table>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><p style="margin:0;font-size:12.5px;color:#5B606A">{{cl.shown}}</p><template data-if="{{cl.more}}"><button onClick="{{moreRows}}" style="font-size:13px;font-weight:600;padding:9px 16px;border:1px solid #D9DADF;background:#FFFFFF;border-radius:10px;color:#B0101F">แสดงเพิ่มอีก 25</button></template></div>
+<p style="margin:0;font-size:12px;color:#5B606A;line-height:1.6">บันทึกใน JR = ผู้เข้าอบรมที่บันทึกหลักสูตรนี้ใน Job Record (e-Training) · ใช้ทักษะใน JR = มีงานใน Job Record ที่ใช้ทักษะเดียวกับหลักสูตร · ตรง KPI = มี KPI ปี 2569 ที่ต้องใช้ทักษะของหลักสูตร · หลักสูตรหมวดทั่วไปไม่มีทักษะ จึงแสดงเป็นขีด</p>
+</section>
+</div>
+</template>
+
+<p style="margin:6px 0 0;font-size:11.5px;color:#6A6F78;line-height:1.6">ที่มา: ETraining complete 3 sources (40 employees) · ตัดชื่อ อีเมล และหัวหน้าออก · การจับคู่ทักษะใช้คำสำคัญ ต้องให้ HR และหัวหน้างานตรวจก่อนใช้จริง</p>
+</main>
+</div>
+</template>
+<script>
+
+class DCLogic { constructor(props) { this.props = props || {}; this.state = {}; }
+  setState(p) { Object.assign(this.state, typeof p === 'function' ? p(this.state) : p); schedule(); } }
+const HOLE = /\{\{\s*([^}]+?)\s*\}\}/g;
+function lookup(ctx, path) { path = path.trim();
+  if (path === 'true') return true; if (path === 'false') return false;
+  if (/^-?\d+(\.\d+)?$/.test(path)) return Number(path);
+  return path.split('.').reduce((o, k) => (o == null ? undefined : o[k]), ctx); }
+function interp(v, ctx) { return v.replace(HOLE, (_, p) => { const r = lookup(ctx, p); return r == null ? '' : r; }); }
+function evalAttr(v, ctx) { const m = v.match(/^\{\{\s*([^}]+?)\s*\}\}$/); return m ? lookup(ctx, m[1]) : interp(v, ctx); }
+function renderNodes(src, ctx, parent) { for (const n of src.childNodes) renderNode(n, ctx, parent); }
+function renderNode(n, ctx, parent) {
+  if (n.nodeType === 3) { parent.appendChild(document.createTextNode(interp(n.nodeValue, ctx))); return; }
+  if (n.nodeType !== 1) return;
+  if (n.localName === 'template' && n.hasAttribute('data-if')) { if (evalAttr(n.getAttribute('data-if'), ctx)) renderNodes(n.content, ctx, parent); return; }
+  if (n.localName === 'template' && n.hasAttribute('data-for')) {
+    const list = evalAttr(n.getAttribute('data-for'), ctx) || []; const as = n.getAttribute('data-as');
+    list.forEach((it, i) => { const c = Object.create(ctx); c[as] = it; c.$index = i; renderNodes(n.content, c, parent); }); return; }
+  const el = document.createElementNS(n.namespaceURI, n.localName);
+  let val = null;
+  for (const a of n.attributes) {
+    const name = a.name;
+    if (name.startsWith('on')) { const fn = evalAttr(a.value, ctx); if (typeof fn === 'function') {
+        let ev = name.slice(2); if (ev === 'change' && n.localName === 'input') ev = 'input'; el.addEventListener(ev, fn); } continue; }
+    const v = evalAttr(a.value, ctx);
+    if (name === 'value' && (n.localName === 'input' || n.localName === 'select')) { val = v; continue; }
+    if (v === false || v == null) continue;
+    el.setAttribute(name, v === true ? '' : v);
+  }
+  renderNodes(n.localName === 'template' ? n.content : n, ctx, el);
+  if (val !== null) el.value = val;
+  parent.appendChild(el);
+}
+let comp, queued = false;
+const app = document.getElementById('app'), tpl = document.getElementById('tpl');
+function render() { queued = false;
+  const act = document.activeElement, id = act && act.id, pos = act && act.selectionStart;
+  const frag = document.createDocumentFragment(); renderNodes(tpl.content, comp.renderVals(), frag); app.replaceChildren(frag);
+  if (id) { const e = document.getElementById(id); if (e) { e.focus(); if (pos != null && e.setSelectionRange) try { e.setSelectionRange(pos, pos); } catch (x) {} } } }
+function schedule() { if (!queued) { queued = true; requestAnimationFrame(render); } }
+
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { ready: false, err: '', view: 'company', dept: 1, person: 0, panel: null, openSkill: null, status: {},
+      q: '', yr: '2024', ty: 'all', cd: -1, sort: 'n', limit: 25, sel: null };
+  }
+  componentDidMount() {
+    fetch('data.json').then((r) => r.json()).then((d) => { const status = this.prep(d); this.setState({ ready: true, status }); })
+      .catch((e) => this.setState({ err: String(e) }));
+  }
+  prep(d) {
+    this.d = d;
+    const S = {}; d.S.forEach((s) => { S[s.c] = s.n; }); this.SN = S;
+    const np = d.P.length;
+    const mk = () => Array.from({ length: np }, () => []);
+    this.pK = mk(); d.K.forEach((k, i) => this.pK[k.p].push(i));
+    this.pT = mk(); d.T.forEach((t, i) => this.pT[t[0]].push(i));
+    this.pJ = mk(); d.J.forEach((j, i) => this.pJ[j.p].push(i));
+    this.pJE = mk(); this.je = new Set(); d.JE.forEach((x) => { this.je.add(x[0] + ':' + x[1]); this.pJE[x[0]].push(x[1]); });
+    this.pKS = this.pK.map((l) => new Set([].concat(...l.map((i) => d.K[i].sk))));
+    this.pJS = this.pJ.map((l) => new Set([].concat(...l.map((i) => d.J[i].sk))));
+    this.cT = d.C.map(() => []); d.T.forEach((t, i) => this.cT[t[1]].push(i));
+    const st = {}; d.P.forEach((p) => { st[p.code] = p.plan.length ? 'pending' : 'draft'; });
+    return st;
+  }
+  renderVals() {
+    const st = this.state;
+    const tab = (on) => 'font-size:13.5px;font-weight:600;padding:9px 14px;border:none;border-radius:9px;' + (on ? 'background:#CC0A1E;color:#FFFFFF' : 'background:transparent;color:#3B3F47');
+    const go = (view, extra) => () => this.setState(Object.assign({ view, panel: null, openSkill: null }, extra || {}));
+    const base = { tab: { company: tab(st.view === 'company'), dept: tab(st.view === 'dept'), person: tab(st.view === 'person'), course: tab(st.view === 'course') },
+      goCompany: go('company'), goDeptTab: go('dept'), goPersonTab: go('person'), goCourseTab: go('course', { sel: null }) };
+    if (!st.ready) return Object.assign(base, { isLoading: true, loadMsg: st.err ? 'โหลดข้อมูลไม่สำเร็จ: ' + st.err : 'กำลังโหลดข้อมูล 40 คน…', crumb: '', co: {}, depts: [], coSkills: [], coTop: [], dp: { skillHead: [], rows: [], members: [], courses: [] }, deptPills: [], ps: { top3: [], kRows: [], tRows: [], jRows: [], skills: [], quarters: [] }, pickOpts: [], cl: { rows: [] }, cf: { years: [], types: [], dOpts: [] }, sel: { sk: [], rings: [], byDept: [], att: [] } });
+    const d = this.d, SN = this.SN, P = d.P, K = d.K, T = d.T, J = d.J, C = d.C, D = d.D;
+    const MO = ['', 'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+    const BADGE = { in: 'background:#E2ECF8;color:#163A69', ex: 'background:#EFE6FA;color:#5B2E91', pj: 'background:#FFF1D6;color:#7A4B00' };
+    const TL = { in: 'ภายใน', ex: 'ภายนอก · ใช้งบ', pj: 'โครงการ' };
+    const CARD = { in: 'border:1px solid #E1E2E6;border-left:5px solid #1F4E8C;border-radius:12px;padding:12px 14px;background:#FFFFFF', ex: 'border:1px solid #DCCCF0;border-left:5px solid #6B3FA0;border-radius:12px;padding:12px 14px;background:#FBF8FE', pj: 'border:1px solid #F1DFAE;border-left:5px solid #B7791F;border-radius:12px;padding:12px 14px;background:#FFFCF5' };
+    const STATUS = { draft: ['ร่าง · ยังไม่มีหลักสูตรที่ตรง', 'background:#EEEFF1;color:#3B3F47'], pending: ['รอหัวหน้างานอนุมัติ', 'background:#FFF1D6;color:#7A4B00'], approved: ['อนุมัติแล้ว', 'background:#E3F3E9;color:#1E5E38'], returned: ['ส่งกลับให้ปรับ', 'background:#FDE3E6;color:#8E0715'] };
+    const KST = { pass: ['ผ่านเกณฑ์', 'background:#E3F3E9;color:#1E5E38'], below: ['ต่ำกว่าเกณฑ์', 'background:#FDE3E6;color:#8E0715'], none: ['ยังไม่มีผล', 'background:#EEEFF1;color:#3B3F47'] };
+    const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+    const pctS = (a, b, has) => has === false ? '—' : (b ? pct(a, b) + '%' : '—');
+    const bar = (v, color) => 'height:100%;border-radius:5px;background:' + (color || '#CC0A1E') + ';width:' + Math.max(0, Math.min(100, v)) + '%';
+    const heat = (g, has) => { const b = 'display:inline-block;min-width:46px;padding:6px 7px;border-radius:8px;font-weight:700;font-size:13px;'; if (!has) return b + 'color:#A3A7AE;font-weight:400'; if (g >= 14) return b + 'background:#B3122A;color:#FFFFFF'; if (g >= 8) return b + 'background:#F4B6BE;color:#6B0A16'; if (g >= 3) return b + 'background:#FBE1E4;color:#7A1020'; return b + 'background:#F1F2F4;color:#4B5059'; };
+    const pill = (on) => 'font-size:13px;font-weight:600;padding:8px 14px;border-radius:999px;' + (on ? 'border:1px solid #CC0A1E;background:#CC0A1E;color:#FFFFFF' : 'border:1px solid #DCDDE1;background:#FFFFFF;color:#1C1E23');
+    const openCourse = (c) => () => this.setState({ view: 'course', sel: c });
+    const skillChip = (c) => ({ name: SN[c], go: () => this.setState({ view: 'person', openSkill: c }), style: 'background:#FDE3E6;color:#8E0715;border:none;cursor:pointer;font-family:inherit' });
+
+    const courseStats = (c, yr, dd) => {
+      const ppl = new Map();
+      this.cT[c].forEach((i) => { const t = T[i]; if (yr === '2024' && t[2] < 2024) return; if (yr === '2026' && t[2] !== 2026) return; if (dd >= 0 && P[t[0]].d !== dd) return; const prev = ppl.get(t[0]); if (!prev || t[2] > prev.y) ppl.set(t[0], { y: t[2], m: t[3] }); });
+      const sk = C[c].sk.filter((x) => x !== 'Z00'); const has = sk.length > 0;
+      let log = 0, jr = 0, k = 0, rows = 0, days = 0;
+      this.cT[c].forEach((i) => { const t = T[i]; if (ppl.has(t[0]) && (yr === 'all' || (yr === '2024' ? t[2] >= 2024 : t[2] === 2026))) { rows++; days += t[4]; } });
+      ppl.forEach((v, p) => { if (this.je.has(p + ':' + c)) log++; if (has && sk.some((s) => this.pJS[p].has(s))) jr++; if (has && sk.some((s) => this.pKS[p].has(s))) k++; });
+      return { ppl, n: ppl.size, log, jr, k, has, rows, days };
+    };
+
+    // company
+    const kc = { pass: 0, below: 0, none: 0 }; K.forEach((k) => kc[k.st]++);
+    const t24 = T.filter((t) => t[2] >= 2024);
+    const co = { people: P.length, nDept: D.filter((x) => x.id !== 'NA').length, kpi: K.length, kPass: kc.pass, kBelow: kc.below, kNone: kc.none, tr: t24.length, trCourses: new Set(t24.map((t) => t[1])).size, trDays: Math.round(t24.reduce((a, t) => a + t[4], 0)), jr: J.length, jrPass: J.filter((j) => j.st === 'pass' || j.st === 'approved').length, jrWait: J.filter((j) => j.st === 'waiting').length, jre: d.JE.length };
+    const skTot = {}; P.forEach((p) => p.sk.forEach((r) => { skTot[r.c] = skTot[r.c] || { v: 0, n: 0 }; skTot[r.c].v += r.gap; if (r.gap >= 8) skTot[r.c].n++; }));
+    const skArr = Object.keys(skTot).map((c) => ({ c, v: skTot[c].v, n: skTot[c].n })).filter((x) => x.v > 0).sort((a, b) => b.v - a.v).slice(0, 10);
+    const coSkills = skArr.map((x) => ({ name: SN[x.c], val: Math.round(x.v), n: x.n, bar: bar(x.v / skArr[0].v * 100) }));
+    const depts = D.map((x, i) => { const mem = P.map((p, j) => j).filter((j) => P[j].d === i); const g = {}; mem.forEach((j) => P[j].sk.forEach((r) => { g[r.c] = (g[r.c] || 0) + r.gap; })); const top = Object.keys(g).sort((a, b) => g[b] - g[a])[0];
+      return { code: x.code, name: x.name, n: mem.length, k: mem.reduce((a, j) => a + this.pK[j].length, 0), t: mem.reduce((a, j) => a + this.pT[j].filter((ti) => T[ti][2] >= 2024).length, 0), j: mem.reduce((a, j) => a + this.pJ[j].length, 0), top: top ? SN[top] : '—', go: go('dept', { dept: i }) }; });
+    const topC = Array.from(new Set(t24.map((t) => t[1]))).map((c) => ({ c, s: courseStats(c, '2024', -1) })).sort((a, b) => b.s.n - a.s.n).slice(0, 8);
+    const coTop = topC.map((x) => ({ name: C[x.c].n, badge: BADGE[C[x.c].t], typeLabel: TL[C[x.c].t], n: x.s.n, jrPct: pctS(x.s.jr, x.s.n, x.s.has), jrBar: bar(pct(x.s.jr, x.s.n), '#1F4E8C'), kPct: pctS(x.s.k, x.s.n, x.s.has), kBar: bar(pct(x.s.k, x.s.n)), open: openCourse(x.c) }));
+
+    // dept
+    const di = st.dept; const Dx = D[di]; const mem = P.map((p, j) => j).filter((j) => P[j].d === di);
+    const impTot = {}; mem.forEach((j) => P[j].sk.forEach((r) => { if (r.imp > 0) impTot[r.c] = (impTot[r.c] || 0) + r.imp; }));
+    const dSk = Object.keys(impTot).sort((a, b) => impTot[b] - impTot[a]).slice(0, 8);
+    const dCourses = Array.from(new Set([].concat(...mem.map((j) => this.pT[j].filter((ti) => T[ti][2] >= 2024).map((ti) => T[ti][1]))))).map((c) => ({ c, s: courseStats(c, '2024', di) })).sort((a, b) => b.s.n - a.s.n).slice(0, 10);
+    const dp = { code: Dx.code, name: Dx.name, n: mem.length, k: mem.reduce((a, j) => a + this.pK[j].length, 0), t: mem.reduce((a, j) => a + this.pT[j].filter((ti) => T[ti][2] >= 2024).length, 0), j: mem.reduce((a, j) => a + this.pJ[j].length, 0),
+      skillHead: dSk.map((c) => ({ name: SN[c] })),
+      rows: mem.map((j) => ({ code: P[j].code, pos: P[j].pos, go: go('person', { person: j }), cells: dSk.map((c) => { const r = P[j].sk.find((x) => x.c === c); const has = !!(r && r.imp > 0); return { val: has ? r.gap : '—', style: heat(has ? r.gap : 0, has) }; }) })),
+      members: mem.map((j) => { const p = P[j]; const s = st.status[p.code]; const top = p.sk.find((r) => r.gap > 0); return { code: p.code, pos: p.pos, top: top ? SN[top.c] : '—', k: this.pK[j].length, t: this.pT[j].filter((ti) => T[ti][2] >= 2024).length, j: this.pJ[j].length, plan: p.plan.length, stLabel: STATUS[s][0], stStyle: STATUS[s][1], go: go('person', { person: j }) }; }),
+      courses: dCourses.map((x) => ({ name: C[x.c].n, badge: BADGE[C[x.c].t], typeLabel: TL[C[x.c].t], n: x.s.n, logPct: pctS(x.s.log, x.s.n), jrPct: pctS(x.s.jr, x.s.n, x.s.has), kPct: pctS(x.s.k, x.s.n, x.s.has), open: () => this.setState({ view: 'course', sel: x.c, cd: di }) })),
+      toCourses: () => this.setState({ view: 'course', cd: di, sel: null, limit: 25 }) };
+    const deptPills = D.map((x, i) => ({ name: x.name + ' (' + P.filter((p) => p.d === i).length + ')', go: go('dept', { dept: i }), style: pill(i === di) }));
+
+    // person
+    const pi = st.person; const p = P[pi]; const myK = this.pK[pi]; const kid = {}; myK.forEach((ki, n) => { kid[ki] = 'K' + (n + 1); });
+    const myT = this.pT[pi]; const myT24 = myT.filter((ti) => T[ti][2] >= 2024).sort((a, b) => (T[b][2] * 13 + T[b][3]) - (T[a][2] * 13 + T[a][3]));
+    const kOfSkills = (sks) => { const ids = myK.filter((ki) => K[ki].sk.some((s) => sks.indexOf(s) >= 0)).map((ki) => kid[ki]); return ids.length ? ids.join(', ') : '—'; };
+    const stP = st.status[p.code]; const panel = st.panel;
+    const cardS = (on) => 'display:flex;flex-direction:column;gap:2px;text-align:left;border-radius:14px;padding:14px 16px;color:#1C1E23;' + (on ? 'border:2px solid #CC0A1E;background:#FFF7F8;padding:13px 15px' : 'border:1px solid #E1C4C8;background:#FFFFFF');
+    const togglePanel = (x) => () => this.setState({ panel: panel === x ? null : x });
+    const dotOn = 'width:26px;height:8px;border-radius:4px;background:#CC0A1E', dotOff = 'width:26px;height:8px;border-radius:4px;background:#E4E5E8';
+    const qOf = (m) => m <= 3 ? 0 : m <= 6 ? 1 : m <= 9 ? 2 : 3;
+    const gaps = p.sk.filter((r) => r.gap > 0);
+    const ps = {
+      code: p.code, pos: p.pos, deptName: D[p.d].name, sec: p.sec || 'ไม่ระบุส่วน', pl: p.pl || '-',
+      stLabel: STATUS[stP][0], stStyle: STATUS[stP][1], canAct: stP === 'pending', canUndo: stP === 'approved' || stP === 'returned',
+      approve: () => this.setState({ status: Object.assign({}, st.status, { [p.code]: 'approved' }) }), ret: () => this.setState({ status: Object.assign({}, st.status, { [p.code]: 'returned' }) }), undo: () => this.setState({ status: Object.assign({}, st.status, { [p.code]: 'pending' }) }),
+      top3: gaps.slice(0, 3).map((r, i) => ({ rank: i + 1, name: SN[r.c], val: r.gap })), noGap: gaps.length === 0,
+      nPlan: p.plan.length, days: p.plan.reduce((a, x) => a + x[2], 0), inN: p.plan.filter((x) => C[x[0]].t === 'in').length, exN: p.plan.filter((x) => C[x[0]].t === 'ex').length,
+      kPass: myK.filter((ki) => K[ki].st === 'pass').length, kBelow: myK.filter((ki) => K[ki].st === 'below').length, kNone: myK.filter((ki) => K[ki].st === 'none').length,
+      strength: p.sk.filter((r) => r.ev >= 2 && r.imp > 0).map((r) => SN[r.c]).slice(0, 3).join(', ') || 'ยังไม่มีทักษะที่หลักฐานถึงระดับ 2',
+      nK: myK.length, nT: myT24.length, nTall: myT.length, firstY: myT.length ? Math.min(...myT.map((ti) => T[ti][2])) : '-', nJ: this.pJ[pi].length, nJE: this.pJE[pi].length,
+      jeList: this.pJE[pi].map((c) => C[c].n).slice(0, 12).join(' · ') + (this.pJE[pi].length > 12 ? ' …' : ''),
+      openK: togglePanel('k'), openT: togglePanel('t'), openJ: togglePanel('j'), kOpen: panel === 'k' ? 'true' : 'false', tOpen: panel === 't' ? 'true' : 'false', jOpen: panel === 'j' ? 'true' : 'false',
+      kCard: cardS(panel === 'k'), tCard: cardS(panel === 't'), jCard: cardS(panel === 'j'), showK: panel === 'k', showT: panel === 't', showJ: panel === 'j',
+      kCta: panel === 'k' ? 'ซ่อน ▴' : 'ดู KPI ทั้งหมด ▾', tCta: panel === 't' ? 'ซ่อน ▴' : 'ดูการอบรม ▾', jCta: panel === 'j' ? 'ซ่อน ▴' : 'ดู Job Record ▾',
+      kRows: myK.map((ki) => { const k = K[ki]; const n = myT24.filter((ti) => C[T[ti][1]].sk.some((s) => k.sk.indexOf(s) >= 0)).length;
+        return { id: kid[ki], n: k.n, ds: k.ds, w: k.w, tg: k.r3 ? k.r3 + ' ' + k.u : (k.tg || '-'), dir: k.dir === 'H' ? 'สูงยิ่งดี' : 'ต่ำยิ่งดี', a: k.a ? 'ผล ' + k.a + (k.yr ? ' (ทั้งปี)' : ' (เดือนล่าสุด · มี ' + k.nm + ' เดือน)') : 'ยังไม่กรอกผล', stLabel: k.sh ? 'KPI ร่วม (ไม่นับ)' : KST[k.st][0], stStyle: k.sh ? 'background:#EEEFF1;color:#3B3F47' : KST[k.st][1], sk: k.sk.map(skillChip), tr: k.sk.length ? (n ? n + ' ครั้ง' : 'ยังไม่เคยอบรม') : '—' }; }),
+      tRows: myT24.map((ti) => { const t = T[ti]; const c = C[t[1]]; const sk = c.sk.filter((x) => x !== 'Z00'); const lg = this.je.has(pi + ':' + t[1]);
+        return { when: MO[t[3]] + ' ' + t[2], n: c.n, open: openCourse(t[1]), badge: BADGE[c.t], typeLabel: TL[c.t], sk: sk.length ? sk.map(skillChip) : [{ name: 'ทั่วไป', go: () => {}, style: 'background:#F1F2F4;color:#4B5059;border:none;font-family:inherit' }], kpis: sk.length ? kOfSkills(sk) : '—', log: lg ? '✓ บันทึกแล้ว' : '—', logStyle: lg ? 'color:#1E5E38;font-weight:600' : 'color:#A3A7AE' }; }),
+      jRows: this.pJ[pi].map((ji) => { const j = J[ji]; const ok = j.st === 'pass' || j.st === 'approved';
+        return { dt: j.dt, ty: j.ty, role: j.role, tp: j.tp, stLabel: ok ? 'ผ่าน/อนุมัติ' : j.st === 'waiting' ? 'รอตรวจ' : j.st, stStyle: ok ? 'background:#E3F3E9;color:#1E5E38' : 'background:#FFF1D6;color:#7A4B00', sk: j.sk.map(skillChip), kpis: j.sk.length ? kOfSkills(j.sk) : '—' }; }),
+      noJ: this.pJ[pi].length === 0,
+      skills: p.sk.map((r, idx) => { const open = st.openSkill === r.c; const strong = r.ev >= 2;
+        const s = r.gap >= 8 ? (idx < 3 ? ['ควรพัฒนา · ลำดับ ' + (idx + 1), 'background:#FDE3E6;color:#8E0715'] : ['ติดตาม', 'background:#FFF1D6;color:#7A4B00']) : r.imp === 0 ? ['เสริม (ไม่อยู่ใน KPI)', 'background:#EEEFF1;color:#3B3F47'] : strong ? ['จุดแข็ง', 'background:#E3F3E9;color:#1E5E38'] : ['ติดตาม', 'background:#FFF1D6;color:#7A4B00'];
+        return { name: SN[r.c], impText: r.imp > 0 ? 'ความสำคัญ ' + r.imp + '% ของน้ำหนัก KPI' : 'ไม่อยู่ใน KPI', nK: r.ki.length, nT: r.ti.length, nJ: r.ji.length, ev: r.ev,
+          l1: r.ev >= 1 ? dotOn : dotOff, l2: r.ev >= 2 ? dotOn : dotOff, l3: r.ev >= 3 ? dotOn : dotOff, gap: r.gap, gapStyle: heat(r.gap, r.imp > 0), st: s[0], stStyle: s[1],
+          open, openAttr: open ? 'true' : 'false', btn: open ? 'ซ่อนหลักฐาน' : 'ดูหลักฐาน', toggle: () => this.setState({ openSkill: open ? null : r.c }),
+          box: open ? 'border:2px solid #CC0A1E;border-radius:14px;padding:13px 15px' : 'border:1px solid #E6E7EA;border-radius:14px;padding:14px 16px',
+          kL: r.ki.map((ki) => ({ id: kid[ki], n: K[ki].n, w: K[ki].w, stLabel: KST[K[ki].st][0] })), noK: r.ki.length === 0,
+          tL: r.ti.map((ti) => ({ n: C[T[ti][1]].n, when: MO[T[ti][3]] + ' ' + T[ti][2] })), noT: r.ti.length === 0,
+          jL: r.ji.map((ji) => { const ok = J[ji].st === 'pass' || J[ji].st === 'approved'; return { tp: J[ji].tp, stLabel: ok ? 'ผ่าน/อนุมัติแล้ว' : 'รอหัวหน้าตรวจ', stColor: ok ? 'color:#1E5E38' : 'color:#7A4B00' }; }), noJ: r.ji.length === 0 }; }),
+      hasPlan: p.plan.length > 0, noPlan: p.plan.length === 0, searchFor: gaps.slice(0, 3).map((r) => SN[r.c]).join(', ') || '—',
+      quarters: ['ไตรมาส 1 · ม.ค.–มี.ค.', 'ไตรมาส 2 · เม.ย.–มิ.ย.', 'ไตรมาส 3 · ก.ค.–ก.ย.', 'ไตรมาส 4 · ต.ค.–ธ.ค.'].map((label, qi) => { const items = p.plan.filter((x) => qOf(x[1]) === qi).sort((a, b) => a[1] - b[1]).map((x) => ({ n: C[x[0]].n, m: MO[x[1]], d: x[2], skill: SN[x[3]], badge: BADGE[C[x[0]].t], typeLabel: TL[C[x[0]].t], card: CARD[C[x[0]].t] })); return { label, items, empty: items.length === 0 }; })
+    };
+    const pickOpts = P.map((x, j) => ({ v: String(j), label: x.code + ' · ' + x.pos + ' · ' + D[x.d].name }));
+
+    // courses
+    const yr = st.yr;
+    const all = C.map((c, i) => i).filter((i) => this.cT[i].length);
+    const qq = st.q.trim().toLowerCase();
+    let list = all.filter((i) => (st.ty === 'all' || C[i].t === st.ty) && (!qq || C[i].n.toLowerCase().indexOf(qq) >= 0 || (C[i].cat || '').toLowerCase().indexOf(qq) >= 0)).map((i) => ({ i, s: courseStats(i, yr, st.cd) })).filter((x) => x.s.n > 0);
+    const key = { n: (x) => x.s.n, log: (x) => pct(x.s.log, x.s.n), jr: (x) => x.s.has ? pct(x.s.jr, x.s.n) : -1, kpi: (x) => x.s.has ? pct(x.s.k, x.s.n) : -1 }[st.sort];
+    list.sort((a, b) => key(b) - key(a) || b.s.n - a.s.n);
+    const shown = list.slice(0, st.limit);
+    const cl = { summary: list.length + ' หลักสูตร · ' + (yr === 'all' ? 'ทุกปี' : yr === '2024' ? 'ปี 2024 ขึ้นไป' : 'ปี 2026') + (st.cd >= 0 ? ' · แผนก' + D[st.cd].name : ' · ทุกแผนก') + ' · กดแถวเพื่อดูรายละเอียด',
+      rows: shown.map((x) => { const c = C[x.i]; const sk = c.sk.filter((s) => s !== 'Z00'); return { name: c.n, badge: BADGE[c.t], typeLabel: TL[c.t], cat: c.cat, sk: sk.length ? sk.map((s) => ({ name: SN[s] })) : [{ name: 'ทั่วไป' }], n: x.s.n, logPct: pctS(x.s.log, x.s.n), logBar: bar(pct(x.s.log, x.s.n), '#1E7A46'), jrPct: pctS(x.s.jr, x.s.n, x.s.has), jrBar: bar(x.s.has ? pct(x.s.jr, x.s.n) : 0, '#1F4E8C'), kPct: pctS(x.s.k, x.s.n, x.s.has), kBar: bar(x.s.has ? pct(x.s.k, x.s.n) : 0), open: () => this.setState({ sel: x.i }) }; }),
+      shown: 'แสดง ' + shown.length + ' จาก ' + list.length + ' หลักสูตร', more: list.length > st.limit };
+    const fb = (on) => 'font-size:12.5px;font-weight:600;padding:7px 12px;border-radius:999px;' + (on ? 'border:1px solid #CC0A1E;background:#CC0A1E;color:#FFFFFF' : 'border:1px solid #DCDDE1;background:#FFFFFF;color:#1C1E23');
+    const cf = { q: st.q, sort: st.sort, dVal: String(st.cd),
+      years: [['2024', '2024 ขึ้นไป'], ['2026', 'ปี 2026'], ['all', 'ทุกปี']].map((y) => ({ label: y[1], style: fb(st.yr === y[0]), go: () => this.setState({ yr: y[0], limit: 25 }) })),
+      types: [['all', 'ทุกประเภท'], ['in', 'ภายใน'], ['ex', 'ภายนอก'], ['pj', 'โครงการ']].map((y) => ({ label: y[1], style: fb(st.ty === y[0]), go: () => this.setState({ ty: y[0], limit: 25 }) })),
+      dOpts: [{ v: '-1', label: 'ทุกแผนก' }].concat(D.map((x, i) => ({ v: String(i), label: x.name }))) };
+    let sel = { sk: [], rings: [], byDept: [], att: [] }; const hasSel = st.sel !== null && st.sel !== undefined;
+    if (hasSel) {
+      const c = C[st.sel]; const s = courseStats(st.sel, yr, st.cd); const sk = c.sk.filter((x) => x !== 'Z00');
+      const ys = this.cT[st.sel].map((i) => T[i][2]);
+      const ring = (a, label, sub, color, has) => { const v = has === false ? 0 : pct(a, s.n); return { cap: v > 0 ? 'round' : 'butt', label, sub, color, pct: has === false ? '—' : v + '%', dash: (v * 2.136).toFixed(1) + ' 213.6', aria: label + ' ' + v + '%' }; };
+      const byD = {}; s.ppl.forEach((v, pp) => { const k = P[pp].d; byD[k] = byD[k] || { n: 0, log: 0, jr: 0, k: 0 }; byD[k].n++; if (this.je.has(pp + ':' + st.sel)) byD[k].log++; if (s.has && sk.some((x) => this.pJS[pp].has(x))) byD[k].jr++; if (s.has && sk.some((x) => this.pKS[pp].has(x))) byD[k].k++; });
+      const ok = (b) => b ? 'color:#1E5E38;font-weight:700' : 'color:#A3A7AE';
+      sel = { n: c.n, badge: BADGE[c.t], typeLabel: TL[c.t], cat: c.cat || 'ไม่ระบุหมวด', meta: 'เปิดอบรมปี ' + Math.min(...ys) + '–' + Math.max(...ys) + ' · ตัวเลขด้านล่างคิดตามตัวกรองปีและแผนกที่เลือก', sk: sk.map((x) => ({ name: SN[x] })),
+        n1: s.n, rows: s.rows, days: Math.round(s.days),
+        rings: [ring(s.log, 'บันทึกใน Job Record', s.log + ' จาก ' + s.n + ' คน บันทึกหลักสูตรนี้ใน JR', '#1E7A46'), ring(s.jr, 'ใช้ทักษะใน Job Record', s.has ? s.jr + ' คน มีงานใน JR ที่ใช้ทักษะเดียวกัน' : 'หลักสูตรทั่วไป ไม่ผูกทักษะ', '#1F4E8C', s.has), ring(s.k, 'ตรงกับ KPI', s.has ? s.k + ' คน มี KPI ที่ต้องใช้ทักษะนี้' : 'หลักสูตรทั่วไป ไม่ผูกทักษะ', '#CC0A1E', s.has)],
+        byDept: Object.keys(byD).sort((a, b) => byD[b].n - byD[a].n).map((k) => ({ name: D[k].name, n: byD[k].n, log: pctS(byD[k].log, byD[k].n), jr: pctS(byD[k].jr, byD[k].n, s.has), k: pctS(byD[k].k, byD[k].n, s.has) })),
+        att: Array.from(s.ppl.entries()).sort((a, b) => P[a[0]].d - P[b[0]].d).map((e) => { const pp = e[0]; const lg = this.je.has(pp + ':' + st.sel); const jr = s.has && sk.some((x) => this.pJS[pp].has(x)); const kk = s.has && sk.some((x) => this.pKS[pp].has(x));
+          return { code: P[pp].code, dept: D[P[pp].d].name, y: e[1].y, go: go('person', { person: pp }), log: lg ? '✓' : '—', logS: ok(lg), jr: s.has ? (jr ? '✓' : '—') : 'n/a', jrS: ok(jr), k: s.has ? (kk ? '✓' : '—') : 'n/a', kS: ok(kk) }; }) };
+    }
+    const crumb = st.view === 'company' ? 'ภาพรวมบริษัท' : st.view === 'dept' ? 'ภาพรวมบริษัท › ' + Dx.name : st.view === 'person' ? 'ภาพรวมบริษัท › ' + D[p.d].name + ' › ' + p.code : 'ภาพรวมบริษัท › หลักสูตรทั้งหมด';
+    return Object.assign(base, {
+      isLoading: false, loadMsg: '', isCompany: st.view === 'company', isDept: st.view === 'dept', isPerson: st.view === 'person', isCourse: st.view === 'course',
+      crumb, co, depts, coSkills, coTop, dp, deptPills, ps, pickOpts, selVal: String(pi),
+      onPick: (e) => this.setState({ person: Number(e.target.value), panel: null, openSkill: null }),
+      prevP: () => this.setState({ person: (pi + P.length - 1) % P.length, panel: null, openSkill: null }), nextP: () => this.setState({ person: (pi + 1) % P.length, panel: null, openSkill: null }),
+      closePanel: () => this.setState({ panel: null }),
+      cl, cf, sel, hasSel, closeSel: () => this.setState({ sel: null }),
+      onQ: (e) => this.setState({ q: e.target.value, limit: 25 }), onCD: (e) => this.setState({ cd: Number(e.target.value), limit: 25 }), onSort: (e) => this.setState({ sort: e.target.value }),
+      moreRows: () => this.setState({ limit: st.limit + 25 })
+    });
+  }
+}
+
+comp = new Component({});
+render();
+if (comp.componentDidMount) comp.componentDidMount();
+</script>
+</body>
+</html>
